@@ -355,6 +355,15 @@
         .qj-modal-btn:hover { background: #4a8ce8; }
         .qj-modal-btn:active { background: #4a8ce8; }
 
+        .qj-modal-btn-ghost {
+            margin-top: 10px;
+            background: #f2f4f8;
+            color: #606266;
+        }
+
+        .qj-modal-btn-ghost:hover,
+        .qj-modal-btn-ghost:active { background: #e8ebf2; }
+
         .qj-pay {
             display: flex;
             gap: 12px;
@@ -405,6 +414,16 @@
         </div>
     </div>
 
+    <!-- 版本更新弹窗：App 内加载即弹（登录前）+ 「检查更新」结果共用；自绘白卡，样式沿用上方 qj-modal -->
+    <div class="qj-modal" id="qjUpdate">
+        <div class="qj-modal-card">
+            <div class="qj-modal-title" id="qjUpdateTitle">发现新版本</div>
+            <div class="qj-modal-body" id="qjUpdateBody"></div>
+            <button class="qj-modal-btn" id="qjUpdateOk">去下载</button>
+            <button class="qj-modal-btn qj-modal-btn-ghost" id="qjUpdateLater">稍后再说</button>
+        </div>
+    </div>
+
     <script>
     (function () {
         var KEY = 'qjNoticeTs';
@@ -441,6 +460,64 @@
     </script>
 
     <div class="toast" id="toast"></div>
+
+    <script>
+    /* 更新提醒（登录页）：自绘白卡，登录前加载即弹 + 「检查更新」共用 */
+    (function () {
+        var DOWNLOAD_URL = 'https://3245454757.github.io/qingjia-download/';
+        var wrap = document.getElementById('qjUpdate');
+        var titleEl = document.getElementById('qjUpdateTitle');
+        var bodyEl = document.getElementById('qjUpdateBody');
+        var okBtn = document.getElementById('qjUpdateOk');
+        var laterBtn = document.getElementById('qjUpdateLater');
+        var onOk = null;
+
+        window.qjShowUpdate = function (title, notes, cb) {
+            if (!wrap) return;
+            titleEl.textContent = title;
+            bodyEl.innerHTML = '';
+            (notes || []).forEach(function (s, i) {
+                var line = document.createElement('div');
+                line.textContent = (i + 1) + '. ' + s;
+                bodyEl.appendChild(line);
+            });
+            onOk = cb || null;
+            wrap.classList.add('active'); // 已在显示时只换内容，不叠层
+        };
+        function close() { wrap.classList.remove('active'); }
+        okBtn.onclick = function () { var f = onOk; close(); if (f) f(); };
+        laterBtn.onclick = close;
+        wrap.addEventListener('click', function (e) { if (e.target === wrap) close(); });
+
+        /* App 内：登录页加载即弹 —— 仅 HTML 壳、?appver= 与 apk_version 不一致、同一会话一次（不写 localStorage） */
+        if (!/HtmlToApkShell/i.test(navigator.userAgent || '')) return;
+        var m = /[?&]appver=([^&#]*)/.exec(location.search);
+        var appver = m ? decodeURIComponent(m[1]) : '';
+        if (!appver) return;
+
+        fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
+            .then(function (r) { return r.json(); })
+            .then(function (v) {
+                if (!v || !v.apk_version) return;
+                if (String(v.apk_version) === String(appver)) return;
+                var key = 'qjUpdateNotice_' + v.apk_version;
+                try {
+                    if (sessionStorage.getItem(key)) return;
+                    sessionStorage.setItem(key, '1');
+                } catch (e) { }
+                // 首次进入的三连公告若还开着，等它关掉再弹，避免两层叠在一起
+                var tries = 0;
+                (function waitNotice() {
+                    var n = document.getElementById('qjNotice');
+                    if (n && n.classList.contains('active') && tries++ < 80) { setTimeout(waitNotice, 250); return; }
+                    window.qjShowUpdate('发现新版本 ' + v.apk_version, v.update_note || [], function () {
+                        location.href = DOWNLOAD_URL;
+                    });
+                })();
+            })
+            .catch(function () { /* 读不到版本信息就静默跳过 */ });
+    })();
+    </script>
 
     <script type="module">
         import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
@@ -697,11 +774,13 @@
                     var v = await r.json();
                     if (!v || !v.apk_version) throw new Error('bad config');
                     if (cur === v.apk_version) {
-                        showToast('已是最新版本 v' + v.apk_version, 'success');
+                        showToast('当前已是最新版本 v' + v.apk_version, 'success');
                     } else {
                         var url = v.apk_url || 'https://3245454757.github.io/qingjia-download/';
-                        var ok = window.confirm('发现新版本 v' + v.apk_version + '（当前 ' + (cur ? 'v' + cur : '未知（旧版）') + '），是否前往更新？');
-                        if (ok) location.href = url;
+                        // 版本不一致：自绘白卡（标题 + 两条 update_note + 去下载 / 稍后再说）
+                        window.qjShowUpdate('发现新版本 v' + v.apk_version, v.update_note || [], function () {
+                            location.href = url;
+                        });
                     }
                 } catch (err) {
                     showToast('检查更新失败，请检查网络后重试', 'error');
