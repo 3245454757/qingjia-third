@@ -824,13 +824,15 @@
             padding-top: calc(44px + env(safe-area-inset-top));
         }
     </style>
+    <!-- 统一返回链路：上一级固定 home.html -->
+    <script src="qj-nav.js" data-parent="home.html"></script>
 </head>
 <body>
     <div id="loginRequired" class="login-required">
         <h2>⛔ 无权限</h2>
         <p>请先登录管理员账号</p>
         <p id="loginHint" style="margin-top:12px;color:#e74c3c;font-size:13px"></p>
-        <p style="margin-top:12px"><a href="login.html" style="color:#5a9cf5">返回登录</a></p>
+        <p style="margin-top:12px"><a href="login.html" onclick="location.replace('login.html');return false;" style="color:#5a9cf5">返回登录</a></p>
     </div>
 
     <div id="mainContent">
@@ -840,7 +842,7 @@
             </div>
             <div class="header-right">
                 <span class="admin-name" id="adminName"></span>
-                <button class="logout-btn" onclick="location.href='home.html'">返回工作台</button>
+                <button class="logout-btn" onclick="location.replace('home.html')">返回工作台</button>
                 <button class="logout-btn" onclick="refreshData()">刷新</button>
                 <button class="logout-btn" onclick="handleLogout()">退出</button>
             </div>
@@ -1741,8 +1743,10 @@
 
                 window.handleLogout = function() {
             localStorage.removeItem('leave_user');
+            localStorage.removeItem('leave_token'); // 登录态不保留：退出后必须重新登录
             localStorage.removeItem('leaveConfig'); // 登出重置业务数据，回到演示模板
-            window.location.href = 'login.html';
+            try { sessionStorage.setItem('qjLogout', '1'); } catch (e) { }
+            if (window.qjReplace) qjReplace('login.html'); else window.location.replace('login.html');
         };
 
         window.exportLogs = function() {

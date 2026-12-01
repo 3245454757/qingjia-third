@@ -224,6 +224,8 @@
 
         .toast.success::before { content: '✓'; background: #2ecc71; }
     </style>
+    <!-- 统一返回链路：顶层页（第一次返回提示，2 秒内再按一次退出） -->
+    <script src="qj-nav.js" data-root="1"></script>
 </head>
 <body>
     <div class="container">
@@ -479,7 +481,8 @@
 
             showToast('登录成功', 'success');
             setTimeout(() => {
-                window.location.replace('home.html');
+                // 用 qjReplace 顶掉登录页：登录页从历史里消失，首页落在栈底
+                if (window.qjReplace) qjReplace('home.html'); else window.location.replace('home.html');
             }, 500);
         }
 

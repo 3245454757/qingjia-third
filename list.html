@@ -110,15 +110,12 @@
   .app-topbar .topbar-title { font-size: 16px; font-weight: 500; color: #333; line-height: 1; }
   body { padding-top: calc(44px + env(safe-area-inset-top)); }
 </style>
-    <!-- B2 系统返回键固定跳转 -->
-    <script>
-    (function(){var QJ_UP='home.html';try{history.pushState({qjBack:1},'',location.href);}catch(e){}
-    window.addEventListener('popstate',function(){location.replace(QJ_UP);});})();
-    </script>
+    <!-- 统一返回链路：上一级固定 workshop.html -->
+    <script src="qj-nav.js" data-parent="workshop.html"></script>
 </head>
 <body>
 <header class="app-topbar">
-  <a class="topbar-back" href="workshop.html" aria-label="返回" onclick="location.href='workshop.html';return false;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></a>
+  <a class="topbar-back" href="workshop.html" aria-label="返回" onclick="qjBack();return false;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></a>
   <div class="topbar-title">请假管理</div>
 </header>
 <script>if(/wxwork/i.test(navigator.userAgent)){document.body.style.paddingTop='0';var tb=document.querySelector('.app-topbar');if(tb)tb.style.display='none';var bc=document.querySelector('.page_basic_position_fixed___1BROP');if(bc)bc.style.top='0';}</script>
@@ -588,19 +585,6 @@
   var h = visible ? 'calc(44px + env(safe-area-inset-top))' : '0px';
   document.documentElement.style.setProperty('--topbar-h', h);
   document.body.style.paddingTop = visible ? 'calc(44px + env(safe-area-inset-top))' : '0';
-})();
-</script>
-<!-- 系统返回手势/返回键：固定层级跳转（不依赖浏览器历史） -->
-<script>
-(function () {
-    var PARENT = 'workshop.html';
-    var jumping = false;
-    try { history.pushState({ qjLayer: 1 }, '', location.href); } catch (e) { }
-    window.addEventListener('popstate', function () {
-        if (jumping) return;
-        jumping = true;
-        location.replace(PARENT);
-    });
 })();
 </script>
 </body></html>

@@ -201,11 +201,8 @@
 
         .toast.success::before { content: '✓'; background: #2ecc71; }
     </style>
-    <!-- B2 系统返回键固定跳转 -->
-    <script>
-    (function(){var QJ_UP='login.html';try{history.pushState({qjBack:1},'',location.href);}catch(e){}
-    window.addEventListener('popstate',function(){location.replace(QJ_UP);});})();
-    </script>
+    <!-- 统一返回链路：上一级固定 login.html -->
+    <script src="qj-nav.js" data-parent="login.html"></script>
 </head>
 <body>
     <div class="container">

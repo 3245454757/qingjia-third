@@ -190,10 +190,12 @@
         line-height: 1.7;
     }
 </style>
+<!-- 统一返回链路：上一级固定 login.html -->
+<script src="qj-nav.js" data-parent="login.html"></script>
 </head>
 <body>
     <div class="topbar">
-        <a class="back" href="login.html">
+        <a class="back" href="login.html" onclick="qjBack();return false;">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="15 18 9 12 15 6"></polyline>
             </svg>

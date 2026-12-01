@@ -237,11 +237,8 @@
     .cf-btn.ok { background: #5a9cf5; color: #fff; }
     .cf-btn.ok.danger { background: #e74c3c; }
   </style>
-    <!-- B2 系统返回键固定跳转 -->
-    <script>
-    (function(){var QJ_UP='login.html';try{history.pushState({qjBack:1},'',location.href);}catch(e){}
-    window.addEventListener('popstate',function(){location.replace(QJ_UP);});})();
-    </script>
+    <!-- 统一返回链路：顶层页（第一次返回提示，2 秒内再按一次退出） -->
+    <script src="qj-nav.js" data-root="1"></script>
 </head>
 <body>
   <header class="app-topbar">
@@ -433,7 +430,8 @@
         localStorage.removeItem('leave_user');
         localStorage.removeItem('leave_token');
         localStorage.removeItem('leaveConfig');
-        window.location.href = 'login.html';
+        try { sessionStorage.setItem('qjLogout', '1'); } catch (e) { }
+        if (window.qjReplace) qjReplace('login.html'); else window.location.replace('login.html');
       }
       var msgTab = document.getElementById('tab-msg');
       if (msgTab) msgTab.addEventListener('click', function (e) {
@@ -448,7 +446,7 @@
         if (!u) { toast('请先登录'); return; }
         if (u.role === 'admin') {
           showConfirm('进入后台管理', { desc: '将跳转到后台管理页面，仅管理员可操作', okText: '进入' }, function () {
-            window.location.href = 'admin.html';
+            window.location.replace('admin.html');
           });
         } else {
           toast('当前账号无后台管理权限');
