@@ -203,6 +203,8 @@
         </a>
         <div class="topbar-title">使用教程</div>
     </div>
+    <!-- 企微内置标题栏已占用顶部，隐藏自绘顶栏避免双顶栏 -->
+    <script>if(/wxwork/i.test(navigator.userAgent)){document.body.style.paddingTop='0';var tb=document.querySelector('.topbar');if(tb)tb.style.display='none';}</script>
 
     <div class="container">
         <div class="tabs">
