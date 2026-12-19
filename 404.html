@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta http-equiv="refresh" content="0; url=login.html">
 <title>跳转中…</title>
+<!-- 禁用长按选中/划选文本（输入框、可编辑区除外） -->
+<style>
+html, body { -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; -webkit-touch-callout: none; }
+input, textarea, [contenteditable="true"] { -webkit-user-select: text; -moz-user-select: text; user-select: text; }
+</style>
 </head>
 <body>
 <p style="font-family:sans-serif;text-align:center;margin-top:40vh;">正在进入，<a href="login.html">点此直达登录页</a></p>
